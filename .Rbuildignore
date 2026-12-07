@@ -5,6 +5,7 @@
 ^Meta$
 ^README.Rmd
 ^\.Rproj\.user$
+^\.claude$
 ^\.github$
 ^\.lintr$
 ^\.pre-commit-config\.yaml$
