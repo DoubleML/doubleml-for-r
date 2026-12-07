@@ -37,4 +37,5 @@ docs
 doc
 inst/doc
 
-./claude
+# Claude Code
+.claude/
