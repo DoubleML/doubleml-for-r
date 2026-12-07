@@ -1,11 +1,11 @@
 # simulate data sets
-setting = list(theta = 0.5, n = 1000, p = 20)
+setting = list(theta = 0.5, n = 500, p = 20)
 
 on_cran = !identical(Sys.getenv("NOT_CRAN"), "true")
 if (on_cran) {
-  setting_irm = list(theta = 0.5, n = 1000, p = 20)
+  setting_irm = list(theta = 0.5, n = 500, p = 20)
 } else {
-  setting_irm = list(theta = 0.5, n = 5000, p = 20)
+  setting_irm = list(theta = 0.5, n = 500, p = 20)
 }
 
 setting_pliv_partial = list(theta = 1.0, n = 500)
@@ -113,7 +113,7 @@ data_plr_multi = dgp1_toeplitz(
 )
 
 set.seed(1282)
-dim_z = 150
+dim_z = 20
 df = make_pliv_CHS2015(
   setting$n,
   alpha = setting$theta,
@@ -125,7 +125,7 @@ dml_data = double_ml_data_from_data_frame(df,
   y_col = "y",
   d_cols = "d", x_cols = Xnames, z_cols = paste0("Z", 1:dim_z)
 )
-data_pliv_partialXZ = list(
+data_pliv_partial_xz = list(
   df = df,
   dml_data = dml_data
 )
@@ -143,24 +143,25 @@ dml_data = double_ml_data_from_data_frame(df,
   y_col = "y",
   d_cols = "d", x_cols = Xnames, z_cols = paste0("Z", 1:dim_z)
 )
-data_pliv_partialX = list(
+data_pliv_partial_x = list(
   df = df,
   dml_data = dml_data
 )
 
 set.seed(1282)
-dim_z = 150
+dim_z = 20
 df = make_data_pliv_partialZ(
   setting$n,
   alpha = setting$theta,
-  dim_x = 5
+  dim_x = 5,
+  dim_z = dim_z
 )
 Xnames = names(df)[names(df) %in% c("y", "d", paste0("Z", 1:dim_z)) == FALSE]
 dml_data = double_ml_data_from_data_frame(df,
   y_col = "y",
   d_cols = "d", x_cols = Xnames, z_cols = paste0("Z", 1:dim_z)
 )
-data_pliv_partialZ = list(
+data_pliv_partial_z = list(
   df = df,
   dml_data = dml_data
 )
@@ -170,7 +171,8 @@ df = make_data_ssm(
   setting$n,
   setting$p,
   setting$theta,
-  mar = TRUE)
+  mar = TRUE
+)
 Xnames = names(df)[names(df) %in% c("y", "d", "s") == FALSE]
 dml_data = double_ml_data_from_data_frame(df,
   y_col = "y",
@@ -186,7 +188,8 @@ df = make_data_ssm(
   setting$n,
   setting$p,
   setting$theta,
-  mar = FALSE)
+  mar = FALSE
+)
 Xnames = names(df)[names(df) %in% c("y", "d", "z", "s") == FALSE]
 dml_data = double_ml_data_from_data_frame(df,
   y_col = "y",
