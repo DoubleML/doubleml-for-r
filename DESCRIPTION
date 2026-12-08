@@ -1,7 +1,7 @@
 Package: DoubleML
 Type: Package
 Title: Double Machine Learning in R
-Version: 1.0.1.9000
+Version: 1.0.3.9000
 Authors@R: c(
     person("Philipp", "Bach", email = "philipp.bach@fu-berlin.de", role=c("aut", "cre"),
            comment = c(ORCID = "0000-0002-7183-9239")),
