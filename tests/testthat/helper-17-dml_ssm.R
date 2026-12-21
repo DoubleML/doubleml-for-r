@@ -210,7 +210,7 @@ fit_nuisance_ssm = function(
     g_hat_d0_list = list()
     g_hat_d1_list = list()
 
-    data$strata = data$d + 2 * data$s
+    data$strata = data[[d]] + 2 * data[[s]]
     n_folds = length(this_smpl$train_ids)
 
     for (i_fold in 1:n_folds) {

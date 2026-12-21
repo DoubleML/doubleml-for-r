@@ -78,3 +78,27 @@ patrick::with_parameters_test_that("Unit tests for SSM, nonignorable nonresponse
     expect_equal(as.vector(boot_theta), as.vector(boot_theta_obj), tolerance = 1e-8)
   }
 )
+
+test_that("SSM, nonignorable: strata use the treatment and selection columns", {
+  df = data_ssm_nonignorable$df
+  x_cols = setdiff(names(df), c("y", "d", "z", "s"))
+  df_renamed = df
+  names(df_renamed)[match(c("d", "s"), names(df_renamed))] = c("treat", "sel")
+  # an unrelated column called "d" must not be used for the sample split
+  df_renamed$d = stats::rnorm(nrow(df_renamed))
+
+  fit_ssm = function(data, d_col, s_col) {
+    dml_data = double_ml_data_from_data_frame(data,
+      y_col = "y", d_cols = d_col, z_cols = "z", s_col = s_col, x_cols = x_cols
+    )
+    set.seed(3141)
+    obj = DoubleMLSSM$new(dml_data,
+      ml_g = lrn("regr.lm"), ml_pi = lrn("classif.log_reg"), ml_m = lrn("classif.log_reg"),
+      n_folds = 2, score = "nonignorable"
+    )
+    obj$fit()
+    unname(obj$coef)
+  }
+
+  expect_equal(fit_ssm(df_renamed, "treat", "sel"), fit_ssm(df, "d", "s"), tolerance = 1e-8)
+})

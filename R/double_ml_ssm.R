@@ -431,7 +431,8 @@ DoubleMLSSM = R6Class("DoubleMLSSM",
         preds_g_hat_d0 = numeric(nrow(self$data$data))
         preds_g_hat_d1 = numeric(nrow(self$data$data))
 
-        strata = self$data$data$d + 2 * self$data$data$s
+        strata = self$data$data[[self$data$treat_col]] +
+          2 * self$data$data[[self$data$s_col]]
         self$data$data[, strata := strata]
 
 
