@@ -638,6 +638,7 @@ DoubleMLPLIV = R6Class("DoubleMLPLIV",
           store_models = TRUE
         )
         r_hat_tilde = as.data.table(r_r_tilde$prediction())$response
+        check_finite_predictions(r_hat_tilde, ml_r_tilde$id, "nuis_r_tilde")
 
         if (is.character(self$score)) {
           if (self$score == "partialling out") {
