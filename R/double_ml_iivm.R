@@ -403,10 +403,15 @@ DoubleMLIIVM = R6Class("DoubleMLIIVM",
       w0_hat = d - r0_hat
       w1_hat = d - r1_hat
 
-      if (self$trimming_rule == "truncate" & self$trimming_threshold > 0) {
-        m_hat[m_hat < self$trimming_threshold] = self$trimming_threshold
-        m_hat[m_hat > 1 - self$trimming_threshold] = 1 - self$trimming_threshold
-      }
+      m_hat = trim_propensity_scores(
+        m_hat, self$trimming_rule, self$trimming_threshold
+      )
+      check_propensity_scores(
+        m_hat,
+        smpls = smpls,
+        nuisance_id = "ml_m",
+        trimming_threshold = self$trimming_threshold
+      )
 
       if (is.character(self$score)) {
         if (self$score == "LATE") {

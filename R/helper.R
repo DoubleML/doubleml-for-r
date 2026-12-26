@@ -223,6 +223,11 @@ extract_prediction = function(
       for (i_iter in 1:n_iters) {
         preds_vec = rep(NA_real_, n_obs)
         f_hat = f_hat_list[[i_iter]]
+        check_finite_predictions(
+          f_hat[[resp_name]],
+          learner_id = obj_resampling$learner$id,
+          nuisance_id = obj_resampling$task$id
+        )
         preds_vec[f_hat[[ind_name]]] = f_hat[[resp_name]]
         preds[[i_iter]] = preds_vec
       }
@@ -232,6 +237,11 @@ extract_prediction = function(
       for (i_obj_rsmp in 1:n_obj_rsmp) {
         preds_vec = vector("numeric", length = n_obs)
         f_hat = as.data.table(obj_resampling[[i_obj_rsmp]]$prediction("train"))
+        check_finite_predictions(
+          f_hat[[resp_name]],
+          learner_id = obj_resampling[[i_obj_rsmp]]$learner$id,
+          nuisance_id = obj_resampling[[i_obj_rsmp]]$task$id
+        )
         preds_vec[f_hat[[ind_name]]] = f_hat[[resp_name]]
         preds[[i_obj_rsmp]] = preds_vec
       }
@@ -244,11 +254,70 @@ extract_prediction = function(
     n_obj_rsmp = length(obj_resampling)
     for (i_obj_rsmp in 1:n_obj_rsmp) {
       f_hat = as.data.table(obj_resampling[[i_obj_rsmp]]$prediction("test"))
+      check_finite_predictions(
+        f_hat[[resp_name]],
+        learner_id = obj_resampling[[i_obj_rsmp]]$learner$id,
+        nuisance_id = obj_resampling[[i_obj_rsmp]]$task$id
+      )
       preds[f_hat[[ind_name]]] = f_hat[[resp_name]]
     }
   }
 
   return(preds)
+}
+
+check_finite_predictions = function(preds, learner_id = NULL, nuisance_id = NULL) {
+  if (!all(is.finite(preds))) {
+    msg = "Predictions"
+    if (!is.null(learner_id)) {
+      msg = paste0(msg, " from learner ", learner_id)
+    }
+    if (!is.null(nuisance_id)) {
+      msg = paste0(msg, " for ", nuisance_id)
+    }
+    stop(paste0(msg, " are not finite."), call. = FALSE)
+  }
+}
+
+trim_propensity_scores = function(preds, trimming_rule, trimming_threshold,
+                                  trim_upper = TRUE) {
+  if (trimming_rule == "truncate" & trimming_threshold > 0) {
+    preds[which(preds < trimming_threshold)] = trimming_threshold
+    if (trim_upper) {
+      preds[which(preds > 1 - trimming_threshold)] = 1 - trimming_threshold
+    }
+  }
+  return(preds)
+}
+
+check_propensity_scores = function(preds, smpls = NULL, nuisance_id = "ml_m",
+                                   lower = 0, upper = 1,
+                                   lower_inclusive = FALSE,
+                                   upper_inclusive = FALSE,
+                                   trimming_threshold = NULL) {
+  if (!is.null(smpls)) {
+    preds = preds[unique(unlist(smpls$test_ids))]
+  }
+  check_finite_predictions(preds, nuisance_id = nuisance_id)
+  bad_lower = if (lower_inclusive) any(preds < lower) else any(preds <= lower)
+  bad_upper = if (upper_inclusive) any(preds > upper) else any(preds >= upper)
+  if (bad_lower || bad_upper) {
+    interval_str = paste0(
+      ifelse(lower_inclusive, "[", "("),
+      lower, ", ", upper,
+      ifelse(upper_inclusive, "]", ")")
+    )
+    hint = ""
+    if (!is.null(trimming_threshold) && trimming_threshold == 0) {
+      hint = " Consider setting a positive trimming_threshold."
+    }
+    stop(paste0(
+      "Estimated probabilities / propensity scores for ", nuisance_id,
+      " must be in ", interval_str,
+      " (got range [", min(preds), ", ", max(preds), "]).",
+      hint
+    ), call. = FALSE)
+  }
 }
 
 extract_from_list = function(x) {

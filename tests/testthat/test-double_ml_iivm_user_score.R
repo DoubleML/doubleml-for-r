@@ -27,7 +27,7 @@ if (on_cran) {
     learner = "regr.rpart",
     learner_m = "classif.rpart",
     dml_procedure = "dml2",
-    trimming_threshold = c(0),
+    trimming_threshold = c(1e-5),
     stringsAsFactors = FALSE
   )
 } else {
